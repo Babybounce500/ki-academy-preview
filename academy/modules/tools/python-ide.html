@@ -1858,9 +1858,10 @@ onmessage = function (e) {
       if (to) clearTimeout(to);
       if (r.status !== 200) return { ok: false, msg: 'Die Adresse antwortet mit HTTP ' + r.status + (r.status === 404 ? ' (nicht gefunden). Warte eine Minute, prüfe in Settings → Pages, ob die Seite veröffentlicht ist, und ob die Adresse stimmt.' : '.') };
       return r.text().then(function (t) {
-        if (/There isn.t a GitHub Pages site here|Site not found/i.test(t)) return { ok: false, msg: 'Dort gibt es noch keine veröffentlichte Seite. Prüfe in Settings → Pages Branch und Ordner.' };
-        if (!/<!doctype html|<html/i.test(t) || !/<title/i.test(t)) return { ok: false, msg: 'Die Adresse antwortet, aber es ist keine Webseite mit Titel. Heißt deine Datei genau index.html und liegt sie oben im Repository?' };
-        var ti = (t.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || ''; return { ok: true, msg: 'Deine Seite ist online! Titel: „' + ti.replace(/\s+/g, ' ').trim().slice(0, 80) + '“ (' + Math.round(t.length / 1024 * 10) / 10 + ' KB).' };
+        var ti = (t.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '';
+        if (/page not found|site not found|github pages site here/i.test(ti)) return { ok: false, msg: 'Dort gibt es noch keine veröffentlichte Seite. Prüfe in Settings → Pages Branch und Ordner.' };
+        if (!/<!doctype html|<html/i.test(t) || !ti) return { ok: false, msg: 'Die Adresse antwortet, aber es ist keine Webseite mit Titel. Heißt deine Datei genau index.html und liegt sie oben im Repository?' };
+        return { ok: true, msg: 'Deine Seite ist online! Titel: „' + ti.replace(/\s+/g, ' ').trim().slice(0, 80) + '“ (' + Math.round(t.length / 1024 * 10) / 10 + ' KB).' };
       });
     }, function () { if (to) clearTimeout(to); return { ok: null, msg: 'Die Adresse konnte von hier aus nicht geprüft werden (nicht erreichbar oder vom Browser blockiert). Öffne sie selbst in einem neuen Tab: Wenn deine Seite erscheint, hat es geklappt.' }; });
   }
