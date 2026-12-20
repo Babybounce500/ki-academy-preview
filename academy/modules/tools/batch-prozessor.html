@@ -576,15 +576,19 @@
           <div>
             <label>Model</label>
             <select id="model">
-              <option value="mistral-large-latest">mistral-large-latest</option>
-              <option value="mistral-small-latest">mistral-small-latest</option>
-              <option value="codestral-latest">codestral-latest</option>
-              <option value="open-mistral-nemo">open-mistral-nemo</option>
+              <option value="mistral-small-latest" selected>mistral-small-latest</option>
+              <option value="ministral-14b-latest">ministral-14b-latest</option>
+              <option value="ministral-8b-latest">ministral-8b-latest</option>
+              <option value="ministral-3b-latest">ministral-3b-latest</option>
+              <option value="magistral-small-latest">magistral-small-latest (Reasoning)</option>
+              <option value="mistral-5-flash">mistral-5-flash</option>
+              <option value="mistral-5-nano">mistral-5-nano</option>
+              <option value="mistral-medium-latest">mistral-medium-latest</option>
             </select>
           </div>
           <div>
             <label>Max Tokens</label>
-            <input type="number" id="maxTokens" value="256000" max="256000" />
+            <input type="number" id="maxTokens" value="8192" max="32768" />
           </div>
           <div>
             <label>Temperature</label>
@@ -841,7 +845,7 @@
 
     function downloadResult(result, index, asText = false) {
       const filename = result.prompt.substring(0, 50).replace(/[^a-z0-9]/gi, '_').toLowerCase();
-      const content = result.response;
+      const content = asText ? result.response : cleanCode(result.response);
       const mimeType = asText ? 'text/plain' : 'text/html';
       const extension = asText ? 'txt' : 'html';
       const blob = new Blob([content], { type: mimeType });
@@ -861,14 +865,24 @@
     }
 
     function previewHtml(result) {
-      const blob = new Blob([result.response], { type: 'text/html' });
+      const blob = new Blob([cleanCode(result.response)], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       const previewWindow = window.open(url, '_blank');
       if (!previewWindow) {
         showToast('Blocked', 'Preview blocked by popup blocker. Please allow popups.', true);
       } else {
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
       }
+    }
+
+    // mistral-5-*: temperature wird vom Reasoning gesteuert; nur 1.0 ist erlaubt (Proxy setzt sonst selbst einen Default -> 400)
+    function tempField(config) {
+      return { temperature: /^mistral-5/.test(config.model) ? 1.0 : config.temperature };
+    }
+    // Modelle liefern HTML oft in ```-Zaeunen: fuer Download und Vorschau nur den Code nehmen
+    function cleanCode(t) {
+      const m = /```(?:html|htm)?[ \t]*\n([\s\S]*?)(?:\n```|$)/i.exec(t || '');
+      return (m ? m[1] : (t || '')).trim();
     }
 
     async function processPromptsStreaming(prompts, config) {
@@ -893,7 +907,7 @@
               model: config.model,
               messages: messages,
               max_tokens: config.maxTokens,
-              temperature: config.temperature,
+              ...tempField(config),
               top_p: 1,
               presence_penalty: 0,
               frequency_penalty: 0,
@@ -912,24 +926,26 @@
 
           streamingDiv.classList.add('streaming-cursor');
 
+          let sseBuf = '', usageTokens = 0;
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
 
-            const chunk = decoder.decode(value);
-            const lines = chunk.split('\n');
+            sseBuf += decoder.decode(value, { stream: true });
+            const lines = sseBuf.split('\n');
+            sseBuf = lines.pop(); // unvollstaendige Zeile fuer den naechsten Chunk aufheben
 
             for (const line of lines) {
-              if (line.startsWith('data: ')) {
-                const data = line.slice(6);
-                if (data === '[DONE]') continue;
+              if (line.startsWith('data:')) {
+                const data = line.slice(5).trim();
+                if (!data || data === '[DONE]') continue;
 
                 try {
                   const parsed = JSON.parse(data);
-                  if (parsed.choices && parsed.choices[0].delta?.content) {
+                  if (parsed.usage && parsed.usage.total_tokens) usageTokens = parsed.usage.total_tokens;
+                  if (parsed.choices && parsed.choices[0] && parsed.choices[0].delta?.content) {
                     fullResponse += parsed.choices[0].delta.content;
                     streamingDiv.textContent = fullResponse;
-                    tokenCount++;
                   }
                 } catch (e) {
                   console.error('Parse error:', e);
@@ -937,6 +953,7 @@
               }
             }
           }
+          tokenCount = usageTokens || Math.ceil(fullResponse.length / 4); // ohne usage: Schaetzung ~4 Zeichen/Token
 
           streamingDiv.classList.remove('streaming-cursor');
           
@@ -995,7 +1012,7 @@
               model: config.model,
               messages: messages,
               max_tokens: config.maxTokens,
-              temperature: config.temperature,
+              ...tempField(config),
               top_p: 1,
               presence_penalty: 0,
               frequency_penalty: 0,
@@ -1084,7 +1101,7 @@
         const successCount = results.filter(r => !r.error).length;
         showToast('Processing Complete', `${successCount}/${prompts.length} prompts completed successfully.`);
 
-        resultsContainer.addEventListener('click', (e) => {
+        resultsContainer.onclick = (e) => { // onclick statt addEventListener: kein mehrfaches Binden pro Lauf
           if (e.target.classList.contains('preview-html')) {
             const index = parseInt(e.target.dataset.index);
             previewHtml(results[index]);
@@ -1095,7 +1112,7 @@
             const index = parseInt(e.target.dataset.index);
             downloadResult(results[index], index, true);
           }
-        });
+        };
 
       } catch (error) {
         showToast('Error', `Processing failed: ${error.message}`, true);
@@ -1130,7 +1147,7 @@
       }
 
       const combinedHtml = successResults.map((result, index) => {
-        return `<!-- Result ${index + 1}: ${result.prompt} -->\n${result.response}\n\n`;
+        return `<!-- Result ${index + 1}: ${result.prompt} -->\n${cleanCode(result.response)}\n\n`;
       }).join('\n<!-- ==================== -->\n\n');
 
       const blob = new Blob([combinedHtml], { type: 'text/html' });
@@ -1191,7 +1208,7 @@
       
       successResults.forEach((result, index) => {
         const filename = result.prompt.substring(0, 50).replace(/[^a-z0-9]/gi, '_').toLowerCase();
-        const content = result.response;
+        const content = cleanCode(result.response);
         zip.file(`${index + 1}_${filename}.html`, content);
       });
 
