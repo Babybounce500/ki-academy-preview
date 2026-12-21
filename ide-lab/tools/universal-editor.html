@@ -1,400 +1,411 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta charset="UTF-8">
-  <title>🚀 Genitus Inc. Universal Editor</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
-
-  <!-- Quill -->
-  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
-  <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/quilljs-markdown@1.2.0/dist/quilljs-markdown.js"></script>
-
-  <!-- Mammoth.js for DOCX -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
-
-  <!-- JSZip for ODT -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-
-  <!-- PapaParse for CSV -->
-  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-
-  <!-- PDF.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
-
-  <!-- Marked for Markdown -->
-  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
-
-  <style>
-    body {
-      background-color: #f9f9f9;
-      color: #222;
-      font-family: 'Orbitron', sans-serif;
-    }
-    h1 {
-      font-weight: 800;
-      text-align: center;
-      margin-bottom: 20px;
-      color: #004aad;
-    }
-    .toolbar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 15px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    #editor {
-      background: #fff;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      height: 500px;
-      padding: 10px;
-    }
-    .ql-toolbar {
-      border-radius: 8px 8px 0 0;
-    }
-    .pagination {
-      margin-top: 15px;
-    }
-    .card {
-      background: #fff;
-      border: 1px solid #ccc;
-      margin-bottom: 15px;
-      border-radius: 8px;
-      padding: 15px;
-    }
-    .card-title {
-      font-weight: 700;
-      color: #004aad;
-    }
-  </style>
+<title>Genitus Universal Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" integrity="sha384-ecIckRi4QlKYya/FQUbBUjS4qp65jF/J87Guw5uzTbO1C1Jfa/6kYmd6dXUF6D7i" crossorigin="anonymous" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js" integrity="sha384-utBUCeG4SYaCm4m7GQZYr8Hy8Fpy3V4KGjBZaf4WTKOcwhCYpt/0PfeEe3HNlwx8" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" integrity="sha384-JEyTNhjM6R1ElGoJns4U2Ln4ofPcqzSsynQkmEc/KGy6336qAZl70tDLufbkla+3" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown@7.2.0/dist/turndown.js" integrity="sha384-OGauEFaI5hnS8jXK4qdSGShAUAObMBKoLXgcL1ORhRh7ulx5jPZH35qVpacIEA4Z" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.11.0/mammoth.browser.min.js" integrity="sha384-t9eMqh3OtJXZhvLtmol8r2+23t6vg1GDo1UeyP55BEQdCI67GW2u8Nso+Yzo5m9r" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" integrity="sha384-4xaIisuLEy2lo2HkB2C4rEf7v8jbTb2kuogX6TkuEt9feTWKBSFSOzsqNNbV+sKh" crossorigin="anonymous"></script>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--text:#1d2433;--muted:#667089;--line:#dbe0ec;--accent:#0a56c2;--soft:#e8f0fd}
+[data-theme=dark]{--bg:#10141c;--panel:#181e2a;--text:#e8edf5;--muted:#98a3b8;--line:#2c3547;--accent:#6aa8ff;--soft:#22304a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{font:800 20px Orbitron,system-ui;color:var(--accent);margin:0 auto 0 0}
+button,select,input[type=search]{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#status{color:var(--muted);font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+#drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;background:var(--panel);cursor:pointer}
+#drop.over{border-color:var(--accent);background:var(--soft)}
+#drop small{display:block;color:var(--muted)}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 8px}
+.tab{display:flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}
+.tab button{border:0;border-radius:0;background:transparent}
+.tab.active{border-color:var(--accent);background:var(--soft)}
+.view{display:none}.view.on{display:block}
+.ql-toolbar.ql-snow{border-color:var(--line);background:var(--panel);border-radius:10px 10px 0 0}
+.ql-container.ql-snow{border-color:var(--line);background:var(--panel);border-radius:0 0 10px 10px;min-height:55vh;font-size:16px}
+.ql-editor{min-height:55vh}.ql-editor img{max-width:100%}
+[data-theme=dark] .ql-snow .ql-stroke{stroke:var(--text)}[data-theme=dark] .ql-snow .ql-fill{fill:var(--text)}[data-theme=dark] .ql-snow .ql-picker{color:var(--text)}[data-theme=dark] .ql-snow .ql-picker-options{background:var(--panel)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.scroll{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:65vh}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:var(--soft);cursor:pointer;white-space:nowrap}
+td[contenteditable]{min-width:90px}
+td.act{width:1%}td.act button{padding:0 8px}
+textarea{width:100%;min-height:60vh;font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.card h3{margin:0 0 6px;color:var(--accent);font-size:17px}.card p{margin:2px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:10;max-width:92vw}
+#toast.on{display:flex}#toast button{background:#fff;color:#1d2433;padding:3px 10px}
+#print{display:none}
+@media print{header,main,#toast{display:none!important}#print{display:block;color:#000;background:#fff}#print img{max-width:100%}#print pre{white-space:pre-wrap}#print th{position:static;background:#eee}}
+</style>
 </head>
 <body>
-  <div class="container py-4">
-    <h1>📂 Genitus Inc. Universal Editor</h1>
-
-    <!-- Toolbar -->
-    <div class="toolbar">
-      <input type="file" id="fileInput" class="form-control">
-      <button class="btn btn-success" id="saveBtn">💾 Save</button>
-      <button class="btn btn-danger" onclick="clearStorage()">🧹 Clear</button>
-      <button class="btn btn-primary" onclick="downloadTXT()">⬇️ Export TXT</button>
-      <button class="btn btn-warning" onclick="downloadMD()">⬇️ Export MD</button>
-      <button class="btn btn-info d-none" id="toggleCSV">🔄 Switch CSV View</button>
+<header>
+  <h1>Genitus Universal Editor</h1>
+  <span id="status" role="status"></span>
+  <button id="new">Neu</button>
+  <select id="export" aria-label="Exportieren"></select>
+  <button id="theme" title="Hell oder dunkel">◐</button>
+</header>
+<main>
+  <label id="drop" tabindex="0">
+    <strong>Datei hierher ziehen oder klicken</strong>
+    <small>DOCX, ODT, TXT, MD, XML, CSV, JSON, PDF · Deine Dateien werden nicht hochgeladen.</small>
+    <input type="file" id="file" multiple hidden accept=".docx,.odt,.txt,.md,.xml,.csv,.json,.pdf">
+  </label>
+  <div id="tabs" role="tablist"></div>
+  <section id="v-text" class="view"><div id="editor"></div></section>
+  <section id="v-table" class="view">
+    <div class="bar">
+      <input type="search" id="q" placeholder="Suchen">
+      <button id="addRow">+ Zeile</button>
+      <button id="prev">‹</button><span id="pageInfo"></span><button id="next">›</button>
     </div>
+    <div class="scroll"><table id="grid"></table></div>
+  </section>
+  <section id="v-json" class="view">
+    <div class="bar"><button id="jsonMode">Karten anzeigen</button><span id="jsonErr"></span></div>
+    <textarea id="json" spellcheck="false" aria-label="JSON"></textarea>
+    <div id="cards" class="cards" hidden></div>
+  </section>
+</main>
+<div id="print"></div>
+<div id="toast" role="alert"></div>
+<script>
+"use strict";
+const KEY = "genitus_universal_editor_v2", OLD_KEY = "genitus_universal_editor", PER_PAGE = 50;
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let docs = [], activeId = null, page = 1, sortCol = -1, sortDir = 1, loading = false, saveTimer = null, cardsOn = false, saveFailed = false, stale = false;
 
-    <!-- Output -->
-    <div id="dataContainer" class="row"></div>
+const quill = new Quill("#editor", { theme: "snow", modules: { table: true, toolbar: [
+  [{ header: [1, 2, 3, false] }], ["bold", "italic", "underline", "strike"],
+  [{ list: "ordered" }, { list: "bullet" }], ["blockquote", "code-block"], [{ align: [] }], ["link"], ["clean"]] } });
 
-    <!-- Quill Editor -->
-    <div id="editor"></div>
+// Fremdes HTML wird immer gesäubert; Bilder nur eingebettet (kein Nachladen aus dem Netz).
+DOMPurify.addHook("afterSanitizeAttributes", n => {
+  if (n.nodeName === "IMG" && !/^data:image\//i.test(n.getAttribute("src") || "")) n.removeAttribute("src");
+});
+const clean = html => DOMPurify.sanitize(html, { FORBID_TAGS: ["style", "form", "input", "button", "video", "audio", "source", "picture"], FORBID_ATTR: ["srcset", "background", "poster"] });
+const current = () => docs.find(d => d.id === activeId);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-    <!-- Pagination -->
-    <div id="pagination" class="pagination d-flex justify-content-center"></div>
-  </div>
+function toast(msg, actionText, action) {
+  const t = $("toast"); t.textContent = ""; t.append(el("span", msg));
+  if (actionText) { const b = el("button", actionText); b.onclick = () => { t.classList.remove("on"); action(); }; t.append(b); }
+  t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), actionText ? 9000 : 4000);
+}
 
-  <script>
-    const STORAGE_KEY = "genitus_universal_editor";
-    let currentData = null;
-    let currentType = null;
-    let quill;
-    let csvViewMode = "cards";
-    let currentPage = 1;
-    const rowsPerPage = 50;
+// ---------- Speichern ----------
+function save() {
+  clearTimeout(saveTimer); saveTimer = null;
+  if (stale) { $("status").textContent = "Nicht gespeichert: in anderem Tab geändert"; return; }
+  try { localStorage.setItem(KEY, JSON.stringify({ docs, activeId })); saveFailed = false; $("status").textContent = "Gespeichert ✓"; }
+  catch (e) { saveFailed = true; $("status").textContent = "Nicht gespeichert: Speicher voll, bitte exportieren"; }
+}
+function changed() { $("status").textContent = "Speichert …"; clearTimeout(saveTimer); saveTimer = setTimeout(save, 500); }
+addEventListener("beforeunload", e => { if (saveTimer) save(); if (saveFailed) { e.preventDefault(); e.returnValue = ""; } });
+addEventListener("storage", e => { if (e.key === KEY) { stale = true; $("status").textContent = "In anderem Tab geändert"; toast("Der Editor wurde in einem anderen Tab geändert. Hier wird nicht mehr gespeichert.", "Neu laden", () => location.reload()); } });
+quill.on("text-change", () => { const d = current(); if (!loading && d && d.type === "text") { d.delta = quill.getContents(); changed(); } });
 
-    // Init Quill
-    function initQuill() {
-      if (!quill) {
-        quill = new Quill('#editor', {
-          theme: 'snow',
-          modules: {
-            toolbar: [
-              [{ header: [1, 2, 3, false] }],
-              ['bold', 'italic', 'underline', 'strike'],
-              [{ list: 'ordered'}, { list: 'bullet' }],
-              ['blockquote', 'code-block'],
-              [{ 'align': [] }],
-              ['clean']
-            ]
-          }
-        });
-        if (typeof QuillMarkdown !== "undefined") { new QuillMarkdown(quill); }
-      }
+// ---------- Dokumente ----------
+function addDoc(d) { d.id = uid(); docs.push(d); select(d.id); changed(); return d; }
+// Quill kennt keine Kopfzellen: Kopfzeilen als normale Zellen übernehmen, sonst zerfällt die Tabelle
+function flattenTables(html) {
+  const box = el("div"); box.innerHTML = html;
+  box.querySelectorAll("table").forEach(t => {
+    const body = el("tbody");
+    [...t.rows].forEach(r => { const tr = el("tr"); [...r.cells].forEach(c => { const td = el("td"); td.innerHTML = c.innerHTML; tr.append(td); }); body.append(tr); });
+    t.textContent = ""; t.append(body);
+  });
+  return box.innerHTML;
+}
+function textDoc(name, { html, text }) {
+  loading = true;
+  if (html !== undefined) quill.setContents(quill.clipboard.convert({ html: flattenTables(clean(html)) }), "silent");
+  else quill.setText(text, "silent");
+  const delta = quill.getContents(); loading = false;
+  return { name, type: "text", delta };
+}
+function select(id) { activeId = id; page = 1; sortCol = -1; cardsOn = false; $("q").value = ""; render(); }
+function close(id) {
+  const i = docs.findIndex(d => d.id === id), [gone] = docs.splice(i, 1);
+  if (id === activeId) activeId = (docs[i] || docs[i - 1] || {}).id || null;
+  page = 1; render(); changed();
+  toast(`„${gone.name}“ geschlossen`, "Rückgängig", () => { docs.splice(i, 0, gone); select(gone.id); changed(); });
+}
+
+function render() {
+  const tabs = $("tabs"); tabs.textContent = "";
+  docs.forEach(d => {
+    const w = el("div", undefined, "tab" + (d.id === activeId ? " active" : ""));
+    const a = el("button", d.name); a.setAttribute("role", "tab"); a.setAttribute("aria-selected", d.id === activeId); a.onclick = () => select(d.id);
+    const x = el("button", "×"); x.setAttribute("aria-label", d.name + " schließen"); x.onclick = () => close(d.id);
+    w.append(a, x); tabs.append(w);
+  });
+  const d = current();
+  ["text", "table", "json"].forEach(t => $("v-" + t).classList.toggle("on", !!d && d.type === t));
+  const sel = $("export"); sel.textContent = ""; sel.disabled = !d;
+  const opts = !d ? [] : d.type === "text" ? ["docx", "pdf", "md", "txt", "html"] : d.type === "table" ? ["csv", "docx", "pdf", "json"] : ["json", "txt"];
+  [["", "Exportieren …"], ...opts.map(o => [o, o === "pdf" ? "PDF (über Drucken)" : o.toUpperCase()])].forEach(([v, t]) => { const o = el("option", t); o.value = v; sel.append(o); });
+  if (!d) return;
+  if (d.type === "text") { loading = true; quill.setContents(d.delta, "silent"); quill.history.clear(); loading = false; }
+  if (d.type === "table") renderTable();
+  if (d.type === "json") renderJSON();
+}
+
+// ---------- Tabelle ----------
+function visibleRows(d) {
+  const q = $("q").value.trim().toLowerCase();
+  let rows = q ? d.rows.filter(r => r.some(c => c.toLowerCase().includes(q))) : d.rows.slice();
+  if (sortCol >= 0) {
+    const num = s => /^-?\d{1,3}(\.\d{3})*(,\d+)?$|^-?\d+(,\d+)?$/.test(s.trim()) ? Number(s.trim().replace(/\./g, "").replace(",", ".")) : /^-?\d+\.\d+$/.test(s.trim()) ? Number(s) : null;
+    rows.sort((a, b) => { const x = a[sortCol] || "", y = b[sortCol] || "", nx = num(x), ny = num(y);
+      return sortDir * (nx !== null && ny !== null ? nx - ny : x.localeCompare(y, "de", { numeric: true })); });
+  }
+  return rows;
+}
+function renderTable() {
+  const d = current(), rows = visibleRows(d), pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+  page = Math.min(Math.max(page, 1), pages);
+  const table = $("grid"); table.textContent = "";
+  const head = table.createTHead().insertRow();
+  d.headers.forEach((h, i) => { const th = el("th", h + (i === sortCol ? (sortDir > 0 ? " ▲" : " ▼") : "")); th.tabIndex = 0;
+    th.onclick = () => { sortDir = sortCol === i ? -sortDir : 1; sortCol = i; renderTable(); };
+    th.onkeydown = e => { if (e.key === "Enter") th.onclick(); }; head.append(th); });
+  head.append(el("th", ""));
+  const body = table.createTBody();
+  rows.slice((page - 1) * PER_PAGE, page * PER_PAGE).forEach(r => {
+    const tr = body.insertRow();
+    d.headers.forEach((h, i) => { const td = tr.insertCell(); td.textContent = r[i] ?? ""; td.contentEditable = "plaintext-only"; td.oninput = () => { r[i] = td.textContent; changed(); }; });
+    const td = tr.insertCell(); td.className = "act"; const x = el("button", "×"); x.setAttribute("aria-label", "Zeile löschen");
+    x.onclick = () => { const at = d.rows.indexOf(r); d.rows.splice(at, 1); changed(); renderTable(); toast("Zeile gelöscht", "Rückgängig", () => { d.rows.splice(at, 0, r); changed(); render(); }); };
+    td.append(x);
+  });
+  $("pageInfo").textContent = `Seite ${page} von ${pages} · ${rows.length} Zeilen`;
+  $("prev").disabled = page <= 1; $("next").disabled = page >= pages;
+}
+$("q").oninput = () => { page = 1; renderTable(); };
+$("prev").onclick = () => { page--; renderTable(); };
+$("next").onclick = () => { page++; renderTable(); };
+$("addRow").onclick = () => { const d = current(); d.rows.push(d.headers.map(() => "")); $("q").value = ""; sortCol = -1; page = Infinity; changed(); renderTable(); };
+
+// ---------- JSON ----------
+function renderJSON() {
+  const d = current(), ta = $("json"), box = $("cards");
+  ta.value = d.source; ta.hidden = cardsOn; box.hidden = !cardsOn; box.textContent = ""; $("jsonErr").textContent = "";
+  $("jsonMode").textContent = cardsOn ? "Quelltext anzeigen" : "Karten anzeigen";
+  if (!cardsOn) return;
+  let data; try { data = JSON.parse(d.source); } catch (e) { $("jsonErr").textContent = "Ungültiges JSON: " + e.message; return; }
+  const list = Array.isArray(data) ? data : Array.isArray(data?.personas) ? data.personas : Array.isArray(data?.prompts) ? data.prompts : [data];
+  list.slice(0, 500).forEach((item, i) => {
+    const c = el("div", undefined, "card"), obj = item && typeof item === "object" ? item : { Wert: item };
+    c.append(el("h3", String(obj.name || obj.title || "Eintrag " + (i + 1))));
+    Object.entries(obj).forEach(([k, v]) => { const p = el("p"); p.append(el("strong", k + ": "), document.createTextNode(typeof v === "object" ? JSON.stringify(v) : String(v))); c.append(p); });
+    box.append(c);
+  });
+  if (list.length > 500) $("jsonErr").textContent = `Zeigt 500 von ${list.length} Einträgen`;
+}
+$("jsonMode").onclick = () => { cardsOn = !cardsOn; renderJSON(); };
+$("json").oninput = () => { const d = current(); d.source = $("json").value; changed(); try { JSON.parse(d.source); $("jsonErr").textContent = ""; } catch (e) { $("jsonErr").textContent = "Noch kein gültiges JSON"; } };
+
+// ---------- Öffnen ----------
+function decode(buf) {
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); }
+  catch (e) { return new TextDecoder("windows-1252").decode(buf); }   // ältere Excel-Dateien
+}
+async function odtToText(buf) {
+  const zip = await JSZip.loadAsync(buf), f = zip.file("content.xml");
+  if (!f) throw new Error("content.xml fehlt");
+  const xml = new DOMParser().parseFromString(await f.async("string"), "application/xml");
+  Array.from(xml.getElementsByTagName("*")).forEach(n => {
+    if (n.nodeName === "text:s") n.textContent = " ".repeat(Number(n.getAttribute("text:c")) || 1);
+    if (n.nodeName === "text:tab") n.textContent = "\t";
+    if (n.nodeName === "text:line-break") n.textContent = "\n";
+  });
+  return Array.from(xml.getElementsByTagName("*")).filter(n => n.nodeName === "text:p" || n.nodeName === "text:h").map(n => n.textContent).join("\n");
+}
+async function pdfToText(buf) {
+  const base = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
+  const lib = await import(base + "pdf.min.mjs");
+  lib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.mjs";
+  const pdf = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise, out = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const c = await (await pdf.getPage(i)).getTextContent();
+    out.push(c.items.map(t => (t.str || "") + (t.hasEOL ? "\n" : "")).join(""));
+  }
+  return out.join("\n\n");
+}
+async function openFile(file) {
+  const ext = file.name.toLowerCase().split(".").pop(), name = file.name;
+  try {
+    const buf = await file.arrayBuffer();
+    if (ext === "docx") addDoc(textDoc(name, { html: (await mammoth.convertToHtml({ arrayBuffer: buf })).value }));
+    else if (ext === "odt") addDoc(textDoc(name, { text: await odtToText(buf) }));
+    else if (ext === "pdf") {
+      const text = await pdfToText(buf);
+      addDoc(textDoc(name, { text }));
+      if (!text.trim()) toast("Keine Textebene gefunden (vermutlich ein Scan).");
     }
+    else if (ext === "md") addDoc(textDoc(name, { html: marked.parse(decode(buf)) }));
+    else if (ext === "txt" || ext === "xml") addDoc(textDoc(name, { text: decode(buf) }));
+    else if (ext === "json") { const src = decode(buf).replace(/^\uFEFF/, ""); addDoc({ name, type: "json", source: JSON.stringify(JSON.parse(src), null, 2) }); }
+    else if (ext === "csv") {
+      const res = Papa.parse(decode(buf).replace(/^\uFEFF/, ""), { skipEmptyLines: "greedy", delimitersToGuess: [";", ",", "\t", "|"] });
+      if (!res.data.length) throw new Error("Datei ist leer");
+      const width = res.data.reduce((m, r) => Math.max(m, r.length), 0);
+      const pad = r => Array.from({ length: width }, (_, i) => String(r[i] ?? ""));
+      addDoc({ name, type: "table", delimiter: res.meta.delimiter, headers: pad(res.data[0]).map((h, i) => h || "Spalte " + (i + 1)), rows: res.data.slice(1).map(pad) });
+    }
+    else if (ext === "doc") toast("Alte .doc-Dateien gehen nicht. Bitte in Word als .docx speichern.");
+    else toast("Format nicht unterstützt: " + name);
+  } catch (e) { console.error(e); toast(`„${name}“ konnte nicht geöffnet werden: ${e.message}`); }
+}
+async function openFiles(list) { for (const f of list) await openFile(f); }
+$("file").onchange = e => { openFiles([...e.target.files]); e.target.value = ""; };
+$("drop").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes("Files");
+["dragenter", "dragover"].forEach(n => addEventListener(n, e => { if (hasFiles(e)) { e.preventDefault(); $("drop").classList.add("over"); } }, true));
+addEventListener("dragleave", e => { if (!e.relatedTarget) $("drop").classList.remove("over"); }, true);
+addEventListener("drop", e => { $("drop").classList.remove("over"); if (hasFiles(e)) { e.preventDefault(); e.stopPropagation(); openFiles([...e.dataTransfer.files]); } }, true);
 
-    // Welcome Message
-    const welcomeText = `
-👋 Willkommen im Universal Editor!
-
-Unterstützte Formate:
-📄 DOCX, DOC (Word Dokumente)
-📝 ODT (OpenOffice Writer)
-📑 TXT, MD, XML (Text & Markdown)
-📊 CSV (Tabellen mit Pagination)
-📕 PDF (Text-Extraktion)
-🧾 JSON (Strukturierte Daten)
-
-🚀 Einfach eine Datei oben auswählen und loslegen!
-    `;
-
-    // On load → restore or show welcome
-    window.onload = () => {
-      initQuill();
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        currentData = parsed.data;
-        currentType = parsed.type;
-        renderData(currentType, currentData);
-      } else {
-        quill.setText(welcomeText);
+// ---------- Export ----------
+function download(name, data, type) {
+  const a = el("a"); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+// Quill-Darstellung in normales HTML übersetzen: echte ul/ol mit Verschachtelung, Codeblöcke als pre
+function semantic(html) {
+  const box = el("div"); box.innerHTML = html;
+  box.querySelectorAll(".ql-ui").forEach(n => n.remove());
+  box.querySelectorAll(".ql-code-block-container").forEach(c => { const pre = el("pre"); pre.append(el("code", [...c.children].map(l => l.textContent).join("\n"))); c.replaceWith(pre); });
+  [...box.children].filter(n => n.tagName === "OL").forEach(ol => {
+    const frag = document.createDocumentFragment(), stack = [];
+    [...ol.children].forEach(li => {
+      const level = Number((li.className.match(/ql-indent-(\d)/) || [])[1] || 0), tag = li.dataset.list === "bullet" ? "UL" : "OL";
+      while (stack.length > level + 1) stack.pop();
+      if (stack.length === level + 1 && stack[level].tagName !== tag) stack.pop();
+      while (stack.length < level + 1) {
+        const list = document.createElement(tag), parent = stack[stack.length - 1];
+        if (!parent) frag.append(list);
+        else { if (!parent.lastElementChild) parent.append(el("li")); parent.lastElementChild.append(list); }
+        stack.push(list);
       }
-    };
-
-    // Upload handler
-    document.getElementById("fileInput").addEventListener("change", function(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      if (file.name.endsWith(".pdf")) {
-        parsePDF(file).then(pages => {
-          currentData = pages.map(p => p.content).join("\n\n");
-          currentType = "pdf";
-          renderData("txt", currentData); 
-        });
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const content = e.target.result;
-        try {
-          if (file.name.endsWith(".json")) {
-            currentData = JSON.parse(content);
-            currentType = "json";
-          } else if (file.name.endsWith(".csv")) {
-            currentData = parseCSV(content);
-            currentType = "csv";
-          } else if (file.name.endsWith(".docx") || file.name.endsWith(".doc")) {
-            parseDOCX(file);
-            return;
-          } else if (file.name.endsWith(".odt")) {
-            parseODT(file);
-            return;
-          } else if (file.name.endsWith(".txt") || file.name.endsWith(".md") || file.name.endsWith(".xml")) {
-            currentData = content;
-            currentType = "txt";
-          } else {
-            alert("⚠️ Unsupported format: " + file.name);
-            return;
-          }
-          renderData(currentType, currentData);
-        } catch (err) {
-          alert("❌ Fehler beim Laden der Datei");
-        }
-      };
-      reader.readAsText(file);
+      li.removeAttribute("data-list"); li.removeAttribute("class"); stack[level].append(li);
     });
+    ol.replaceWith(frag);
+  });
+  return box.innerHTML;
+}
+const htmlNow = () => semantic(clean(quill.root.innerHTML));
+const DOC_CSS = ".ql-align-center{text-align:center}.ql-align-right{text-align:right}.ql-align-justify{text-align:justify}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 8px}pre{white-space:pre-wrap}img{max-width:100%}";
+function toMarkdown(html) {
+  const box = el("div"); box.innerHTML = html;
+  box.querySelectorAll("table").forEach(t => { const rows = [...t.rows].map(r => "| " + [...r.cells].map(c => c.textContent.replace(/\|/g, "\\|")).join(" | ") + " |");
+    if (rows.length) rows.splice(1, 0, "|" + " --- |".repeat(t.rows[0].cells.length)); const pre = el("pre", rows.join("\n"), "md-table"); t.replaceWith(pre); });
+  const td = new TurndownService({ headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-" });
+  td.addRule("table", { filter: n => n.classList && n.classList.contains("md-table"), replacement: (_, n) => "\n\n" + n.textContent + "\n\n" });
+  td.addRule("strike", { filter: ["s", "del"], replacement: c => "~~" + c + "~~" });
+  return td.turndown(box);
+}
+function docxBlocks(html) {
+  const D = window.docx, box = el("div"); box.innerHTML = html;
+  const runs = (node, st = {}) => [...node.childNodes].flatMap(n => {
+    if (n.nodeType === 3) return n.textContent ? [new D.TextRun({ text: n.textContent, ...st })] : [];
+    const t = n.nodeName, s = { ...st };
+    if (t === "BR") return [];
+    if (t === "STRONG" || t === "B") s.bold = true;
+    if (t === "EM" || t === "I") s.italics = true;
+    if (t === "U") s.underline = {};
+    if (t === "S") s.strike = true;
+    return runs(n, s);
+  });
+  const align = n => n.classList.contains("ql-align-center") ? D.AlignmentType.CENTER : n.classList.contains("ql-align-right") ? D.AlignmentType.RIGHT : n.classList.contains("ql-align-justify") ? D.AlignmentType.JUSTIFIED : undefined;
+  const out = []; let num = 0;
+  const list = (l, level) => { const inst = ++num; for (const li of l.children) {
+    const sub = [...li.children].filter(c => /^(UL|OL)$/.test(c.tagName)); sub.forEach(c => c.remove());
+    out.push(new D.Paragraph({ children: runs(li), ...(l.tagName === "UL" ? { bullet: { level } } : { numbering: { reference: "nummern", level, instance: inst } }) }));
+    sub.forEach(c => list(c, level + 1));
+  } };
+  for (const n of box.children) {
+    const t = n.nodeName;
+    if (t === "OL" || t === "UL") list(n, 0);
+    else if (t === "TABLE") out.push(docxTable([...n.rows].map(r => [...r.cells].map(c => c.textContent))));
+    else if (t === "PRE") for (const l of n.textContent.split("\n")) out.push(new D.Paragraph({ children: [new D.TextRun({ text: l, font: "Consolas" })] }));
+    else out.push(new D.Paragraph({ children: runs(n), alignment: align(n), heading: { H1: D.HeadingLevel.HEADING_1, H2: D.HeadingLevel.HEADING_2, H3: D.HeadingLevel.HEADING_3 }[t], indent: t === "BLOCKQUOTE" ? { left: 600 } : undefined }));
+  }
+  return out;
+}
+function docxTable(rows) {
+  const D = window.docx, width = Math.max(1, ...rows.map(r => r.length));
+  return new D.Table({ width: { size: 100, type: D.WidthType.PERCENTAGE }, rows: rows.map(r => new D.TableRow({ children: Array.from({ length: width }, (_, i) => new D.TableCell({ children: [new D.Paragraph(r[i] || "")] })) })) });
+}
+async function makeDocx(d) {
+  const D = window.docx;
+  const children = d.type === "table" ? [docxTable([d.headers, ...visibleRows(d)])] : docxBlocks(htmlNow());
+  return D.Packer.toBlob(new D.Document({ numbering: { config: [{ reference: "nummern", levels: Array.from({ length: 9 }, (_, i) => ({ level: i, format: D.LevelFormat.DECIMAL, text: `%${i + 1}.`, alignment: D.AlignmentType.LEFT, style: { paragraph: { indent: { left: 720 * (i + 1), hanging: 360 } } } })) }] }, sections: [{ children }] }));
+}
+function toCSV(d) {
+  // Zellen, die Excel als Formel ausführen würde, werden entschärft (negative Zahlen bleiben)
+  return "\uFEFF" + Papa.unparse([d.headers, ...visibleRows(d)], { delimiter: d.delimiter || ";", escapeFormulae: /^(=|@|[+\-](?![\d\s.,]*$)|\t|\r)/ });
+}
+function printDoc(d) {
+  const p = $("print"); p.textContent = "";
+  if (d.type === "text") p.innerHTML = `<style>${DOC_CSS}</style>` + htmlNow();
+  else { const t = el("table"), h = t.createTHead().insertRow(); d.headers.forEach(x => h.append(el("th", x)));
+    const b = t.createTBody(); visibleRows(d).forEach(r => { const tr = b.insertRow(); d.headers.forEach((_, i) => tr.insertCell().textContent = r[i] || ""); }); p.append(t); }
+  print();
+}
+$("export").onchange = async e => {
+  const f = e.target.value, d = current(); e.target.value = ""; if (!f || !d) return;
+  const base = d.name.replace(/\.[^.]+$/, "") || "dokument";
+  try {
+    if (f === "pdf") printDoc(d);
+    else if (f === "docx") download(base + ".docx", await makeDocx(d));
+    else if (f === "csv") download(base + ".csv", toCSV(d), "text/csv;charset=utf-8");
+    else if (f === "md") download(base + ".md", toMarkdown(htmlNow()), "text/markdown;charset=utf-8");
+    else if (f === "html") download(base + ".html", `<!DOCTYPE html><meta charset="utf-8"><style>${DOC_CSS}</style>${htmlNow()}`, "text/html;charset=utf-8");
+    else if (f === "json") download(base + ".json", d.type === "json" ? d.source : JSON.stringify(visibleRows(d).map(r => Object.fromEntries(d.headers.map((h, i) => [h, r[i] || ""]))), null, 2), "application/json");
+    else if (f === "txt") download(base + ".txt", d.type === "json" ? d.source : quill.getText(), "text/plain;charset=utf-8");
+  } catch (err) { console.error(err); toast("Export fehlgeschlagen: " + err.message); }
+};
 
-    // CSV Parser
-    function parseCSV(text) {
-      const [headerLine, ...lines] = text.split("\n").map(l => l.trim()).filter(l => l.length);
-      const headers = headerLine.split(",");
-      return lines.map(line => {
-        const values = line.split(",");
-        const obj = {};
-        headers.forEach((h, i) => obj[h.trim()] = values[i] ? values[i].trim() : "");
-        return obj;
-      });
-    }
+// ---------- Start ----------
+$("new").onclick = () => addDoc(textDoc("Neues Dokument", { text: "" }));
+const theme = t => { document.documentElement.dataset.theme = t; try { localStorage.setItem(KEY + "_theme", t); } catch (e) {} };
+$("theme").onclick = () => theme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+theme(localStorage.getItem(KEY + "_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 
-    // PDF Parser
-    async function parsePDF(file) {
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let pages = [];
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const textContent = await page.getTextContent();
-        const strings = textContent.items.map(item => item.str);
-        pages.push({ page: i, content: strings.join(" ") });
-      }
-      return pages;
-    }
-
-    // DOCX
-    function parseDOCX(file) {
-      const reader = new FileReader();
-      reader.onload = function(event) {
-        mammoth.extractRawText({ arrayBuffer: event.target.result })
-          .then(result => {
-            currentData = result.value;
-            currentType = "txt";
-            renderData("txt", currentData);
-          })
-          .catch(err => alert("❌ Fehler DOCX: " + err));
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    // ODT
-    async function parseODT(file) {
-      const arrayBuffer = await file.arrayBuffer();
-      try {
-        const zip = await JSZip.loadAsync(arrayBuffer);
-        const contentXml = await zip.file("content.xml").async("string");
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(contentXml, "application/xml");
-
-        currentData = Array.from(xmlDoc.getElementsByTagName("text:p"))
-          .map(p => p.textContent)
-          .join("\n");
-        currentType = "txt";
-        renderData("txt", currentData);
-      } catch (err) {
-        alert("❌ Fehler ODT: " + err);
-      }
-    }
-
-    // Render
-    function renderData(type, data) {
-      const container = document.getElementById("dataContainer");
-      const editor = document.getElementById("editor");
-      const pagination = document.getElementById("pagination");
-      container.innerHTML = "";
-      pagination.innerHTML = "";
-      document.getElementById("toggleCSV").classList.add("d-none");
-
-      if (type === "json") {
-        let list = [];
-        if (data.personas) list = data.personas;
-        else if (data.prompts) list = data.prompts;
-        else if (Array.isArray(data)) list = data;
-        else list = [data];
-
-        list.forEach(item => {
-          let details = "";
-          Object.keys(item).forEach(key => {
-            details += `<p><strong>${key}:</strong> ${item[key]}</p>`;
-          });
-          container.innerHTML += `
-            <div class="col-md-6">
-              <div class="card">
-                <h5 class="card-title">${item.name || "Untitled"}</h5>
-                ${details}
-              </div>
-            </div>`;
-        });
-      }
-
-      if (type === "csv") {
-        document.getElementById("toggleCSV").classList.remove("d-none");
-        renderCSV(data);
-      }
-
-      if (type === "txt") {
-        initQuill();
-        quill.root.innerHTML = marked.parse(typeof data === "string" ? data : JSON.stringify(data, null, 2));
-      }
-    }
-
-    // CSV render with pagination
-    function renderCSV(data) {
-      const container = document.getElementById("dataContainer");
-      const pagination = document.getElementById("pagination");
-      container.innerHTML = "";
-      pagination.innerHTML = "";
-
-      const totalPages = Math.ceil(data.length / rowsPerPage);
-      const start = (currentPage - 1) * rowsPerPage;
-      const end = start + rowsPerPage;
-      const pageData = data.slice(start, end);
-
-      if (csvViewMode === "cards") {
-        pageData.forEach(row => {
-          let details = "";
-          Object.keys(row).forEach(k => {
-            details += `<p><strong>${k}:</strong> ${row[k]}</p>`;
-          });
-          container.innerHTML += `
-            <div class="col-md-6">
-              <div class="card">
-                <h5 class="card-title">CSV Row</h5>
-                ${details}
-              </div>
-            </div>`;
-        });
-      } else {
-        let table = `<table class="table table-bordered"><thead><tr>`;
-        Object.keys(data[0]).forEach(k => table += `<th>${k}</th>`);
-        table += `</tr></thead><tbody>`;
-        pageData.forEach(row => {
-          table += `<tr>`;
-          Object.values(row).forEach(v => table += `<td>${v}</td>`);
-          table += `</tr>`;
-        });
-        table += `</tbody></table>`;
-        container.innerHTML = `<div class="col-12">${table}</div>`;
-      }
-
-      if (totalPages > 1) {
-        for (let i = 1; i <= totalPages; i++) {
-          pagination.innerHTML += `<button class="btn btn-sm ${i === currentPage ? "btn-primary" : "btn-light"} mx-1" onclick="goToPage(${i})">${i}</button>`;
-        }
-      }
-    }
-
-    function goToPage(page) {
-      currentPage = page;
-      renderCSV(currentData);
-    }
-
-    // Toggle CSV view
-    document.getElementById("toggleCSV").addEventListener("click", () => {
-      csvViewMode = csvViewMode === "cards" ? "table" : "cards";
-      renderCSV(currentData);
-    });
-
-    // Save
-    document.getElementById("saveBtn").addEventListener("click", () => {
-      if (currentData && currentType) {
-        if (currentType === "txt") {
-          currentData = quill.getText();
-        }
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ type: currentType, data: currentData }));
-        alert("✅ Gespeichert!");
-      }
-    });
-
-    // Export TXT
-    function downloadTXT() {
-      const text = quill ? quill.getText() : JSON.stringify(currentData, null, 2);
-      const blob = new Blob([text], { type: "text/plain" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "genitus_doc.txt";
-      link.click();
-    }
-
-    // Export MD
-    function downloadMD() {
-      const text = quill ? quill.root.innerHTML : JSON.stringify(currentData, null, 2);
-      const blob = new Blob([text], { type: "text/markdown" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "genitus_doc.md";
-      link.click();
-    }
-
-    // Clear
-    function clearStorage() {
-      localStorage.removeItem(STORAGE_KEY);
-      if (quill) quill.setText(welcomeText);
-      alert("🧹 Cleared!");
-    }
-  </script>
+function restore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.docs)) { docs = s.docs; activeId = s.activeId; render(); return; }
+    // einmalige Übernahme aus Version 1 (der alte Eintrag bleibt liegen)
+    const o = JSON.parse(localStorage.getItem(OLD_KEY));
+    if (o && (o.type === "txt" || o.type === "pdf")) { addDoc(textDoc("Aus Version 1", { text: String(o.data) })); return; }
+    if (o && o.type === "csv" && o.data.length) { const headers = Object.keys(o.data[0]); addDoc({ name: "Aus Version 1.csv", type: "table", delimiter: ";", headers, rows: o.data.map(r => headers.map(h => String(r[h] ?? ""))) }); return; }
+    if (o && o.type === "json") { addDoc({ name: "Aus Version 1.json", type: "json", source: JSON.stringify(o.data, null, 2) }); return; }
+  } catch (e) { toast("Gespeicherte Daten waren nicht lesbar."); }
+  addDoc(textDoc("Willkommen", { html: "<h2>Willkommen</h2><p>Zieh eine Datei oben hinein oder schreib einfach los. Alles wird automatisch in deinem Browser gespeichert.</p>" }));
+}
+restore();
+</script>
 </body>
 </html>
